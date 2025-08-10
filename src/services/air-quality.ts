@@ -37,9 +37,9 @@ export async function getAirQualityData(
   lon: number
 ): Promise<{ airQuality: AirQualityData; weather: WeatherData; forecast: ForecastData }> {
   try {
-    // If no OpenWeatherMap key, return all mock data.
-    if (!OPENWEATHERMAP_API_KEY) {
-      console.warn("OPENWEATHERMAP_API_KEY not found. Using mock data.");
+    // If no API keys, return all mock data.
+    if (!OPENWEATHERMAP_API_KEY || !AQICN_API_KEY || AQICN_API_KEY === 'demo') {
+      console.warn("API keys not found or using demo key. Using mock data.");
       return {
         airQuality: mockAirQualityData,
         weather: mockWeatherData,
@@ -48,14 +48,25 @@ export async function getAirQualityData(
     }
 
     // Fetch current and forecast data in parallel
-    const [currentData, forecastData] = await Promise.all([
-      fetch(`https://api.waqi.info/feed/geo:${lat};${lon}/?token=${AQICN_API_KEY}`).then(res => res.json()),
-      fetch(`https://api.openweathermap.org/data/2.5/air_pollution/forecast?lat=${lat}&lon=${lon}&appid=${OPENWEATHERMAP_API_KEY}`).then(res => res.json())
+    const [currentDataResponse, forecastDataResponse] = await Promise.all([
+      fetch(`https://api.waqi.info/feed/geo:${lat};${lon}/?token=${AQICN_API_KEY}`),
+      fetch(`https://api.openweathermap.org/data/2.5/air_pollution/forecast?lat=${lat}&lon=${lon}&appid=${OPENWEATHERMAP_API_KEY}`)
     ]);
 
-    // Process current data
+    if (!currentDataResponse.ok) {
+        throw new Error(`Failed to fetch from AQICN API: ${currentDataResponse.statusText}`);
+    }
+    if (!forecastDataResponse.ok) {
+        throw new Error(`Failed to fetch from OpenWeatherMap API: ${forecastDataResponse.statusText}`);
+    }
+    
+    const currentData = await currentDataResponse.json();
+    const forecastData = await forecastDataResponse.json();
+
+
+    // Process current data from AQICN
     if (currentData.status !== 'ok') {
-      throw new Error('Failed to fetch current air quality data.');
+      throw new Error('Failed to fetch current air quality data from AQICN.');
     }
 
     const iaqi = currentData.data.iaqi || {};
@@ -75,9 +86,9 @@ export async function getAirQualityData(
       pollutants,
     };
 
-    // Process forecast data
+    // Process forecast data from OpenWeatherMap
     if (!forecastData.list) {
-      throw new Error('Failed to fetch forecast data.');
+      throw new Error('Failed to fetch forecast data from OpenWeatherMap.');
     }
 
     const dailyAqi: { [key: string]: number[] } = {};
@@ -87,7 +98,11 @@ export async function getAirQualityData(
       if (!dailyAqi[day]) {
         dailyAqi[day] = [];
       }
-      dailyAqi[day].push(item.main.aqi);
+      // OpenWeatherMap provides AQI on a scale of 1-5. We convert it to a scale similar to waqi.info (0-500).
+      // 1=Good (0-50), 2=Fair (51-100), 3=Moderate (101-150), 4=Poor (151-200), 5=Very Poor (201+)
+      // This is a simplified conversion.
+      const convertedAqi = (item.main.aqi - 1) * 50 + 25;
+      dailyAqi[day].push(convertedAqi);
     });
 
     const forecast: ForecastData = Object.entries(dailyAqi)
@@ -97,7 +112,7 @@ export async function getAirQualityData(
         aqi: Math.round(aqiValues.reduce((a, b) => a + b, 0) / aqiValues.length),
       }));
 
-    // Mock weather data as APIs don't provide it in a unified way
+    // Weather data from AQICN
     const weather: WeatherData = {
       temperature: currentData.data.iaqi.t?.v ?? 25,
       humidity: currentData.data.iaqi.h?.v ?? 60,
