@@ -72,7 +72,7 @@ export default function Home() {
       <Header />
       <main className="flex-grow container mx-auto px-4 pb-10">
         <Tabs value={activeTab} onValueChange={setActiveTab} className="w-full">
-          <TabsList className="grid w-full grid-cols-5 max-w-2xl mx-auto">
+          <TabsList className="grid w-full grid-cols-1 sm:grid-cols-5 max-w-2xl mx-auto h-auto sm:h-10">
             <TabsTrigger value="input">Input</TabsTrigger>
             <TabsTrigger value="home" disabled={!advisoryResult}>Home</TabsTrigger>
             <TabsTrigger value="forecast" disabled={!advisoryResult}>Forecast & News</TabsTrigger>
