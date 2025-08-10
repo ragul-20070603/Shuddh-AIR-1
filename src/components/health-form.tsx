@@ -44,7 +44,7 @@ export function HealthForm({ onSubmit, isSubmitting }: HealthFormProps) {
     resolver: zodResolver(healthFormSchema),
     defaultValues: {
       name: '',
-      age: undefined,
+      age: '' as any,
       location: '',
       healthConditions: '',
       language: 'English',
