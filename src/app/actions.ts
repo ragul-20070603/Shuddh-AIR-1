@@ -30,9 +30,9 @@ export async function getHealthAdvisoryAction(
       healthConditions: data.healthConditions,
       aqi: airQuality.aqi,
       dominantPollutant: airQuality.dominantPollutant,
-      temperature: weather.temperature,
-      humidity: weather.humidity,
-      windSpeed: weather.windSpeed,
+      temperature: parseFloat(weather.temperature.toFixed(1)),
+      humidity: parseFloat(weather.humidity.toFixed(1)),
+      windSpeed: parseFloat(weather.windSpeed.toFixed(1)),
       forecast: JSON.stringify(forecast),
       language: data.language,
     };
@@ -71,6 +71,7 @@ export async function getPollutionTipsAction(advisory: AdvisoryResult): Promise<
             healthConditions: advisory.user.healthConditions,
             aqi: advisory.airQuality.aqi,
             dominantPollutant: advisory.airQuality.dominantPollutant,
+            language: advisory.user.language,
         });
 
         if (!tipsResult.tips) {
