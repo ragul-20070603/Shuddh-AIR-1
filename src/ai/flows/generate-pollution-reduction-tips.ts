@@ -25,7 +25,11 @@ export type GeneratePollutionReductionTipsInput = z.infer<
 >;
 
 const GeneratePollutionReductionTipsOutputSchema = z.object({
-  tips: z.string().describe('Personalized pollution reduction tips for the user.'),
+  tips: z
+    .array(z.string())
+    .describe(
+      'A list of personalized pollution reduction tips for the user.'
+    ),
 });
 
 export type GeneratePollutionReductionTipsOutput = z.infer<
@@ -60,7 +64,7 @@ const prompt = ai.definePrompt({
     - Take into consideration the age and health conditions of the user
     - Be easy to understand and implement
     - Be translated into the user's preferred language: {{{language}}}
-  The tips should be formatted as a paragraph.
+  The tips should be formatted as a list of bullet points.
   Ensure all provided information is accurate and up-to-date.
   Avoid providing medical advice. Emphasize reducing pollution exposure instead.
   Do not make any assumptions about the user, always refer to the information provided.

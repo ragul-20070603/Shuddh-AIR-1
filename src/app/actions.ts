@@ -63,7 +63,7 @@ export async function getHealthAdvisoryAction(
   }
 }
 
-export async function getPollutionTipsAction(advisory: AdvisoryResult): Promise<{ data: { tips: string } | null; error: string | null }> {
+export async function getPollutionTipsAction(advisory: AdvisoryResult): Promise<{ data: { tips: string[] } | null; error: string | null }> {
     try {
         const tipsResult = await generatePollutionReductionTips({
             location: advisory.location.city,

@@ -9,13 +9,13 @@ import { useToast } from '@/hooks/use-toast';
 import { Loader2, Sparkles } from 'lucide-react';
 
 export function DashboardTab({ result }: { result: AdvisoryResult }) {
-  const [tips, setTips] = useState('');
+  const [tips, setTips] = useState<string[]>([]);
   const [loadingTips, setLoadingTips] = useState(false);
   const { toast } = useToast();
 
   const handleGetTips = async () => {
     setLoadingTips(true);
-    setTips('');
+    setTips([]);
     const { data, error } = await getPollutionTipsAction(result);
     if (error) {
       toast({
@@ -51,7 +51,7 @@ export function DashboardTab({ result }: { result: AdvisoryResult }) {
           <CardDescription>Get personalized tips to minimize your exposure to air pollution.</CardDescription>
         </CardHeader>
         <CardContent>
-          {!tips && (
+          {!tips.length && (
             <Button onClick={handleGetTips} disabled={loadingTips}>
               {loadingTips ? (
                 <Loader2 className="mr-2 h-4 w-4 animate-spin" />
@@ -67,9 +67,13 @@ export function DashboardTab({ result }: { result: AdvisoryResult }) {
                 <span>Generating recommendations...</span>
             </div>
           )}
-          {tips && (
+          {tips.length > 0 && (
              <div className="prose prose-sm max-w-none text-foreground">
-                <p>{tips}</p>
+                <ul>
+                  {tips.map((tip, index) => (
+                    <li key={index}>{tip}</li>
+                  ))}
+                </ul>
              </div>
           )}
         </CardContent>
