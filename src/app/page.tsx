@@ -13,6 +13,7 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { HomeTab } from '@/components/home-tab';
 import { ForecastTab } from '@/components/forecast-tab';
 import { DashboardTab } from '@/components/dashboard-tab';
+import { SettingsTab } from '@/components/settings-tab';
 import { Skeleton } from '@/components/ui/skeleton';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 
@@ -50,11 +51,12 @@ export default function Home() {
       <Header />
       <main className="flex-grow container mx-auto px-4 pb-10">
         <Tabs value={activeTab} onValueChange={setActiveTab} className="w-full">
-          <TabsList className="grid w-full grid-cols-4 max-w-2xl mx-auto">
+          <TabsList className="grid w-full grid-cols-5 max-w-2xl mx-auto">
             <TabsTrigger value="input">Input</TabsTrigger>
             <TabsTrigger value="home" disabled={!advisoryResult}>Home</TabsTrigger>
             <TabsTrigger value="forecast" disabled={!advisoryResult}>Forecast & News</TabsTrigger>
             <TabsTrigger value="dashboard" disabled={!advisoryResult}>Dashboard</TabsTrigger>
+            <TabsTrigger value="settings">Settings</TabsTrigger>
           </TabsList>
           <TabsContent value="input" className="mt-6">
             <HealthForm onSubmit={handleGetAdvisory} isSubmitting={loading} />
@@ -73,6 +75,10 @@ export default function Home() {
           <TabsContent value="dashboard" className="mt-6">
              {loading && <LoadingSkeleton />}
              {advisoryResult && <DashboardTab result={advisoryResult} />}
+          </TabsContent>
+
+          <TabsContent value="settings" className="mt-6">
+             <SettingsTab />
           </TabsContent>
         </Tabs>
       </main>

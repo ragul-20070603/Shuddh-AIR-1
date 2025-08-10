@@ -6,7 +6,7 @@ export function Header() {
       <div className="container mx-auto flex items-center gap-3">
         <Wind className="h-8 w-8 text-primary" />
         <h1 className="text-3xl font-bold text-primary-foreground font-headline tracking-tight">
-          Breathe Easy
+          Shuddh AIR
         </h1>
       </div>
     </header>
