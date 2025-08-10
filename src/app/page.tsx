@@ -17,6 +17,8 @@ import { SettingsTab } from '@/components/settings-tab';
 import { Skeleton } from '@/components/ui/skeleton';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { fileToDataUri } from '@/lib/utils';
+import { Chatbot } from '@/components/chatbot';
+
 
 export default function Home() {
   const [loading, setLoading] = useState(false);
@@ -33,7 +35,7 @@ export default function Home() {
     let reportDataUri: string | null = null;
     if (values.medicalReport) {
       try {
-        reportDataUri = await fileToDataUri(values.medicalReport);
+        reportDataUri = await fileToDataUri(values.medicalReport[0]);
       } catch (err) {
         const errorMessage = err instanceof Error ? err.message : 'Failed to read file.';
         setError(errorMessage);
@@ -103,6 +105,7 @@ export default function Home() {
           </TabsContent>
         </Tabs>
       </main>
+      <Chatbot />
     </div>
   );
 }

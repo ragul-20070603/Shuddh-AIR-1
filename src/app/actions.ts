@@ -1,5 +1,6 @@
 'use server';
 
+import { airQualityChatbot } from '@/ai/flows/air-quality-chatbot';
 import { geocodeCity } from '@/ai/flows/geocode-city';
 import { generateHealthAdvisory } from '@/ai/flows/generate-health-advisory';
 import { generatePollutionReductionTips } from '@/ai/flows/generate-pollution-reduction-tips';
@@ -8,7 +9,7 @@ import type { HealthFormData, AdvisoryResult } from '@/lib/types';
 import { getAirQualityData } from '@/services/air-quality';
 
 export async function getHealthAdvisoryAction(
-  data: HealthFormData,
+  data: Omit<HealthFormData, 'medicalReport'>,
   reportDataUri: string | null
 ): Promise<{ data: AdvisoryResult | null; error: string | null }> {
   try {
@@ -115,4 +116,20 @@ export async function getReportTipsAction(advisory: AdvisoryResult): Promise<{ d
         const errorMessage = error instanceof Error ? error.message : 'An unexpected error occurred.';
         return { data: null, error: errorMessage };
     }
+}
+
+export async function airQualityChatbotAction(
+  question: string
+): Promise<{ data: { answer: string } | null; error: string | null }> {
+  try {
+    const result = await airQualityChatbot({ question });
+    if (!result.answer) {
+      throw new Error('Could not get an answer at this time.');
+    }
+    return { data: result, error: null };
+  } catch (error) {
+    console.error('Error in airQualityChatbotAction:', error);
+    const errorMessage = error instanceof Error ? error.message : 'An unexpected error occurred.';
+    return { data: null, error: errorMessage };
+  }
 }

@@ -29,7 +29,8 @@ import { useToast } from '@/hooks/use-toast';
 import { useState } from 'react';
 
 const MAX_FILE_SIZE = 5 * 1024 * 1024; // 5MB
-const ACCEPTED_FILE_TYPES = ['text/plain', 'image/jpeg', 'image/png'];
+const ACCEPTED_FILE_TYPES = ["image/jpeg", "image/png", "text/plain"];
+
 
 export const healthFormSchema = z.object({
   name: z.string().min(2, { message: 'Name must be at least 2 characters.' }),
@@ -38,15 +39,15 @@ export const healthFormSchema = z.object({
   healthConditions: z.string().optional(),
   language: z.string().min(2, { message: 'Please select a language.' }),
   medicalReport: z
-    .instanceof(File)
+    .custom<FileList>()
     .optional()
     .refine(
-      (file) => !file || file.size <= MAX_FILE_SIZE,
+      (files) => !files || files.length === 0 || files[0].size <= MAX_FILE_SIZE,
       `Max file size is 5MB.`
     )
     .refine(
-      (file) => !file || ACCEPTED_FILE_TYPES.includes(file.type),
-      'Only .txt, .jpg, and .png files are accepted.'
+      (files) => !files || files.length === 0 || ACCEPTED_FILE_TYPES.includes(files[0].type),
+      "Only .txt, .jpg, and .png files are accepted."
     ),
 });
 
@@ -178,6 +179,8 @@ export function HealthForm({ onSubmit, isSubmitting }: HealthFormProps) {
     );
   };
 
+  const fileRef = form.register('medicalReport');
+
 
   return (
     <Card className="max-w-2xl mx-auto">
@@ -267,19 +270,19 @@ export function HealthForm({ onSubmit, isSubmitting }: HealthFormProps) {
                   render={({ field }) => (
                     <FormItem>
                       <FormLabel className="flex items-center gap-2"><FileUp className="w-4 h-4" /> Medical Report (Optional)</FormLabel>
-                      <FormControl>
+                       <FormControl>
                         <Input
                           type="file"
                           accept=".txt,.jpg,.jpeg,.png"
+                          {...fileRef}
                           onChange={(e) => {
-                            const file = e.target.files?.[0];
-                            field.onChange(file);
-                            setFileName(file?.name || '');
+                            field.onChange(e.target.files);
+                            setFileName(e.target.files?.[0]?.name || '');
                           }}
                         />
                       </FormControl>
                       <FormDescription>
-                        Upload a .txt or image file of your report for more personalized tips. Max 5MB.
+                        Upload a .txt or image file of your report for more personalized tips. Max 5MB. {fileName && `Current file: ${fileName}`}
                       </FormDescription>
                       <FormMessage />
                     </FormItem>
