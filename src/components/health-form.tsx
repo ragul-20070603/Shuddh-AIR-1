@@ -23,7 +23,9 @@ import {
   SelectValue,
 } from '@/components/ui/select';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
-import { Loader2, Sparkles, User, MapPin, HeartPulse, Languages } from 'lucide-react';
+import { Loader2, Sparkles, User, MapPin, HeartPulse, Languages, Mic, Navigation } from 'lucide-react';
+import { useToast } from '@/hooks/use-toast';
+import { useState } from 'react';
 
 
 export const healthFormSchema = z.object({
@@ -40,6 +42,10 @@ interface HealthFormProps {
 }
 
 export function HealthForm({ onSubmit, isSubmitting }: HealthFormProps) {
+  const { toast } = useToast();
+  const [isListening, setIsListening] = useState(false);
+  const [isFetchingLocation, setIsFetchingLocation] = useState(false);
+
   const form = useForm<z.infer<typeof healthFormSchema>>({
     resolver: zodResolver(healthFormSchema),
     defaultValues: {
@@ -50,6 +56,93 @@ export function HealthForm({ onSubmit, isSubmitting }: HealthFormProps) {
       language: 'English',
     },
   });
+
+  const handleVoiceSearch = () => {
+    const SpeechRecognition = window.SpeechRecognition || (window as any).webkitSpeechRecognition;
+    if (!SpeechRecognition) {
+      toast({
+        variant: 'destructive',
+        title: 'Voice recognition not supported',
+        description: 'Your browser does not support the Web Speech API.',
+      });
+      return;
+    }
+
+    const recognition = new SpeechRecognition();
+    recognition.lang = 'en-US';
+    recognition.interimResults = false;
+    recognition.maxAlternatives = 1;
+
+    recognition.onstart = () => {
+      setIsListening(true);
+      toast({ title: 'Listening...', description: 'Please say your city name.' });
+    };
+
+    recognition.onend = () => {
+      setIsListening(false);
+    };
+
+    recognition.onerror = (event: any) => {
+      setIsListening(false);
+      toast({
+        variant: 'destructive',
+        title: 'Voice recognition error',
+        description: event.error,
+      });
+    };
+
+    recognition.onresult = (event: any) => {
+      const speechResult = event.results[0][0].transcript;
+      form.setValue('location', speechResult, { shouldValidate: true });
+    };
+
+    recognition.start();
+  };
+
+  const handleGpsLocation = () => {
+    if (!navigator.geolocation) {
+      toast({
+        variant: 'destructive',
+        title: 'Geolocation not supported',
+        description: 'Your browser does not support geolocation.',
+      });
+      return;
+    }
+
+    setIsFetchingLocation(true);
+    toast({ title: 'Fetching location...' });
+
+    navigator.geolocation.getCurrentPosition(
+      async (position) => {
+        try {
+          const { latitude, longitude } = position.coords;
+          // Use a public reverse geocoding API. A real app should use a robust service.
+          const response = await fetch(`https://nominatim.openstreetmap.org/reverse?format=json&lat=${latitude}&lon=${longitude}`);
+          const data = await response.json();
+          const city = data.address.city || data.address.town || data.address.village || 'Unknown location';
+          form.setValue('location', city, { shouldValidate: true });
+          toast({ title: 'Location found!', description: `Set to ${city}` });
+        } catch (error) {
+          toast({
+            variant: 'destructive',
+            title: 'Could not determine city',
+            description: 'Failed to reverse geocode your location.',
+          });
+        } finally {
+          setIsFetchingLocation(false);
+        }
+      },
+      (error) => {
+        setIsFetchingLocation(false);
+        toast({
+          variant: 'destructive',
+          title: 'Geolocation error',
+          description: error.message,
+        });
+      }
+    );
+  };
+
 
   return (
     <Card className="max-w-2xl mx-auto">
@@ -81,7 +174,7 @@ export function HealthForm({ onSubmit, isSubmitting }: HealthFormProps) {
                     <FormItem>
                         <FormLabel className="flex items-center gap-2"><HeartPulse className="w-4 h-4" /> Age</FormLabel>
                         <FormControl>
-                        <Input type="number" placeholder="e.g., 34" {...field} />
+                        <Input type="number" placeholder="e.g., 34" {...field} value={field.value || ''} />
                         </FormControl>
                         <FormMessage />
                     </FormItem>
@@ -94,11 +187,21 @@ export function HealthForm({ onSubmit, isSubmitting }: HealthFormProps) {
                     render={({ field }) => (
                     <FormItem>
                         <FormLabel className="flex items-center gap-2"><MapPin className="w-4 h-4" /> Location</FormLabel>
+                        <div className="flex gap-2">
                         <FormControl>
-                        <Input placeholder="e.g., Hyderabad" {...field} />
+                          <Input placeholder="e.g., Hyderabad" {...field} />
                         </FormControl>
+                        <Button type="button" variant="outline" size="icon" onClick={handleVoiceSearch} disabled={isListening}>
+                            {isListening ? <Loader2 className="animate-spin" /> : <Mic />}
+                            <span className="sr-only">Search by voice</span>
+                          </Button>
+                          <Button type="button" variant="outline" size="icon" onClick={handleGpsLocation} disabled={isFetchingLocation}>
+                            {isFetchingLocation ? <Loader2 className="animate-spin" /> : <Navigation />}
+                            <span className="sr-only">Use current location</span>
+                          </Button>
+                        </div>
                         <FormDescription>
-                        Enter your city for localized air quality data.
+                        Enter your city, or use voice/GPS for localized data.
                         </FormDescription>
                         <FormMessage />
                     </FormItem>
