@@ -23,10 +23,12 @@ import {
   SelectValue,
 } from '@/components/ui/select';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
-import { Loader2, Sparkles, User, MapPin, HeartPulse, Languages, Mic, Navigation } from 'lucide-react';
+import { Loader2, Sparkles, User, MapPin, HeartPulse, Languages, Mic, Navigation, FileUp } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
 import { useState } from 'react';
 
+const MAX_FILE_SIZE = 5 * 1024 * 1024; // 5MB
+const ACCEPTED_FILE_TYPES = ['text/plain', 'image/jpeg', 'image/png'];
 
 export const healthFormSchema = z.object({
   name: z.string().min(2, { message: 'Name must be at least 2 characters.' }),
@@ -34,6 +36,17 @@ export const healthFormSchema = z.object({
   location: z.string().min(2, { message: 'Please enter a valid location.' }),
   healthConditions: z.string().optional(),
   language: z.string().min(2, { message: 'Please select a language.' }),
+  medicalReport: z
+    .instanceof(File)
+    .optional()
+    .refine(
+      (file) => !file || file.size <= MAX_FILE_SIZE,
+      `Max file size is 5MB.`
+    )
+    .refine(
+      (file) => !file || ACCEPTED_FILE_TYPES.includes(file.type),
+      'Only .txt, .jpg, and .png files are accepted.'
+    ),
 });
 
 interface HealthFormProps {
@@ -45,6 +58,8 @@ export function HealthForm({ onSubmit, isSubmitting }: HealthFormProps) {
   const { toast } = useToast();
   const [isListening, setIsListening] = useState(false);
   const [isFetchingLocation, setIsFetchingLocation] = useState(false);
+  const [fileName, setFileName] = useState('');
+
 
   const form = useForm<z.infer<typeof healthFormSchema>>({
     resolver: zodResolver(healthFormSchema),
@@ -54,6 +69,7 @@ export function HealthForm({ onSubmit, isSubmitting }: HealthFormProps) {
       location: '',
       healthConditions: '',
       language: 'English',
+      medicalReport: undefined,
     },
   });
 
@@ -225,6 +241,30 @@ export function HealthForm({ onSubmit, isSubmitting }: HealthFormProps) {
                         <FormMessage />
                     </FormItem>
                     )}
+                />
+                <FormField
+                  control={form.control}
+                  name="medicalReport"
+                  render={({ field }) => (
+                    <FormItem>
+                      <FormLabel className="flex items-center gap-2"><FileUp className="w-4 h-4" /> Medical Report (Optional)</FormLabel>
+                      <FormControl>
+                        <Input
+                          type="file"
+                          accept=".txt,.jpg,.jpeg,.png"
+                          onChange={(e) => {
+                            const file = e.target.files?.[0];
+                            field.onChange(file);
+                            setFileName(file?.name || '');
+                          }}
+                        />
+                      </FormControl>
+                      <FormDescription>
+                        Upload a .txt or image file of your report for more personalized tips. Max 5MB.
+                      </FormDescription>
+                      <FormMessage />
+                    </FormItem>
+                  )}
                 />
                  <FormField
                     control={form.control}

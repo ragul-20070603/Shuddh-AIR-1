@@ -36,7 +36,8 @@ export interface AdvisoryResult {
   location: {
     city: string;
   };
-  user: HealthFormData;
+  user: Omit<HealthFormData, 'medicalReport'>;
+  reportDataUri: string | null;
 }
 
 export interface NewsArticle {

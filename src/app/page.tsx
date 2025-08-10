@@ -16,6 +16,7 @@ import { DashboardTab } from '@/components/dashboard-tab';
 import { SettingsTab } from '@/components/settings-tab';
 import { Skeleton } from '@/components/ui/skeleton';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import { fileToDataUri } from '@/lib/utils';
 
 export default function Home() {
   const [loading, setLoading] = useState(false);
@@ -29,7 +30,27 @@ export default function Home() {
     setError(null);
     setAdvisoryResult(null);
 
-    const result = await getHealthAdvisoryAction(values);
+    let reportDataUri: string | null = null;
+    if (values.medicalReport) {
+      try {
+        reportDataUri = await fileToDataUri(values.medicalReport);
+      } catch (err) {
+        const errorMessage = err instanceof Error ? err.message : 'Failed to read file.';
+        setError(errorMessage);
+        toast({
+          variant: 'destructive',
+          title: 'File Reading Error',
+          description: errorMessage,
+        });
+        setLoading(false);
+        return;
+      }
+    }
+    
+    // Remove file from values before sending to server action
+    const { medicalReport, ...formData } = values;
+
+    const result = await getHealthAdvisoryAction(formData, reportDataUri);
 
     if (result.error) {
       setError(result.error);

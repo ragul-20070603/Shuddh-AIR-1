@@ -3,11 +3,13 @@
 import { geocodeCity } from '@/ai/flows/geocode-city';
 import { generateHealthAdvisory } from '@/ai/flows/generate-health-advisory';
 import { generatePollutionReductionTips } from '@/ai/flows/generate-pollution-reduction-tips';
+import { generateTipsFromReport } from '@/ai/flows/generate-tips-from-report';
 import type { HealthFormData, AdvisoryResult } from '@/lib/types';
 import { getAirQualityData } from '@/services/air-quality';
 
 export async function getHealthAdvisoryAction(
-  data: HealthFormData
+  data: HealthFormData,
+  reportDataUri: string | null
 ): Promise<{ data: AdvisoryResult | null; error: string | null }> {
   try {
     // 1. Geocode the city
@@ -53,6 +55,7 @@ export async function getHealthAdvisoryAction(
         city: data.location,
       },
       user: data,
+      reportDataUri: reportDataUri,
     };
 
     return { data: result, error: null };
@@ -82,6 +85,33 @@ export async function getPollutionTipsAction(advisory: AdvisoryResult): Promise<
 
     } catch (error) {
         console.error('Error in getPollutionTipsAction:', error);
+        const errorMessage = error instanceof Error ? error.message : 'An unexpected error occurred.';
+        return { data: null, error: errorMessage };
+    }
+}
+
+export async function getReportTipsAction(advisory: AdvisoryResult): Promise<{ data: { tips: string[] } | null; error: string | null }> {
+    if (!advisory.reportDataUri) {
+        return { data: null, error: 'No report was provided.' };
+    }
+    try {
+        const tipsResult = await generateTipsFromReport({
+            reportDataUri: advisory.reportDataUri,
+            healthConditions: advisory.user.healthConditions,
+            age: advisory.user.age,
+            location: advisory.location.city,
+            aqi: advisory.airQuality.aqi,
+            language: advisory.user.language,
+        });
+
+        if (!tipsResult.tips) {
+            throw new Error('Could not generate tips from the medical report.');
+        }
+
+        return { data: tipsResult, error: null };
+
+    } catch (error) {
+        console.error('Error in getReportTipsAction:', error);
         const errorMessage = error instanceof Error ? error.message : 'An unexpected error occurred.';
         return { data: null, error: errorMessage };
     }
