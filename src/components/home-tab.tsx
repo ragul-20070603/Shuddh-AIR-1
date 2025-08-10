@@ -7,7 +7,7 @@ import { Droplets, Thermometer, Wind } from 'lucide-react';
 import { IconPM25 } from './icons';
 
 const pollutantIcons: { [key: string]: React.ReactNode } = {
-    'PM2.5': <IconPM25 className="h-6 w-6" />,
+    'PM25': <IconPM25 className="h-6 w-6" />,
     'PM10': <span className="text-sm font-bold">PM10</span>,
     'O3': <span className="text-sm font-bold">O₃</span>,
     'NO2': <span className="text-sm font-bold">NO₂</span>,
@@ -58,12 +58,12 @@ export function HomeTab({ result }: { result: AdvisoryResult }) {
           <CardHeader>
             <CardTitle>Pollutants</CardTitle>
             <CardDescription>Dominant: {airQuality.dominantPollutant.toUpperCase()}</CardDescription>
-          </Header>
+          </CardHeader>
           <CardContent className="space-y-4">
             {airQuality.pollutants.map((p) => (
                 <div key={p.name} className="flex items-center justify-between">
                     <div className="flex items-center gap-2">
-                        <div className="h-6 w-6 flex items-center justify-center text-muted-foreground">{pollutantIcons[p.name]}</div>
+                        <div className="h-6 w-6 flex items-center justify-center text-muted-foreground">{pollutantIcons[p.name.replace('.','').toUpperCase()]}</div>
                         <span>{p.name}</span>
                     </div>
                     <span className="font-semibold">{p.value}</span>
