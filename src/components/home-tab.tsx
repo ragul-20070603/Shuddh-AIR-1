@@ -43,14 +43,14 @@ export function HomeTab({ result }: { result: AdvisoryResult }) {
                         <Droplets className="h-5 w-5 text-muted-foreground" />
                         <span>Humidity</span>
                     </div>
-                    <span className="font-semibold">{weather.humidity}%</span>
+                    <span className="font-semibold">{weather.humidity.toFixed(1)}%</span>
                 </div>
                 <div className="flex items-center justify-between">
                     <div className="flex items-center gap-2">
                         <Wind className="h-5 w-5 text-muted-foreground" />
                         <span>Wind</span>
                     </div>
-                    <span className="font-semibold">{weather.windSpeed} km/h</span>
+                    <span className="font-semibold">{weather.windSpeed.toFixed(1)} km/h</span>
                 </div>
             </CardContent>
         </Card>
@@ -58,7 +58,7 @@ export function HomeTab({ result }: { result: AdvisoryResult }) {
           <CardHeader>
             <CardTitle>Pollutants</CardTitle>
             <CardDescription>Dominant: {airQuality.dominantPollutant.toUpperCase()}</CardDescription>
-          </CardHeader>
+          </Header>
           <CardContent className="space-y-4">
             {airQuality.pollutants.map((p) => (
                 <div key={p.name} className="flex items-center justify-between">
