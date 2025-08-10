@@ -1,3 +1,4 @@
+
 'use client';
 
 import { useForm } from 'react-hook-form';
@@ -132,17 +133,35 @@ export function HealthForm({ onSubmit, isSubmitting }: HealthFormProps) {
       async (position) => {
         try {
           const { latitude, longitude } = position.coords;
-          // Use a public reverse geocoding API. A real app should use a robust service.
-          const response = await fetch(`https://nominatim.openstreetmap.org/reverse?format=json&lat=${latitude}&lon=${longitude}`);
+          // Nominatim requires a user-agent header.
+          const response = await fetch(
+            `https://nominatim.openstreetmap.org/reverse?format=json&lat=${latitude}&lon=${longitude}`,
+            {
+              headers: {
+                'User-Agent': 'ShuddhAIR/1.0 (https://your-app-website.com)',
+              }
+            }
+          );
+
+          if (!response.ok) {
+            throw new Error('Failed to fetch location data.');
+          }
+
           const data = await response.json();
-          const city = data.address.city || data.address.town || data.address.village || 'Unknown location';
+          const city = data.address.city || data.address.town || data.address.village || data.address.county || 'Unknown location';
+          
+          if (city === 'Unknown location') {
+            throw new Error('Could not determine city from your coordinates.');
+          }
+
           form.setValue('location', city, { shouldValidate: true });
           toast({ title: 'Location found!', description: `Set to ${city}` });
         } catch (error) {
+          const errorMessage = error instanceof Error ? error.message : 'Failed to reverse geocode your location.';
           toast({
             variant: 'destructive',
             title: 'Could not determine city',
-            description: 'Failed to reverse geocode your location.',
+            description: errorMessage,
           });
         } finally {
           setIsFetchingLocation(false);
@@ -291,6 +310,9 @@ export function HealthForm({ onSubmit, isSubmitting }: HealthFormProps) {
                             <SelectItem value="Odia">Odia</SelectItem>
                             <SelectItem value="Malayalam">Malayalam</SelectItem>
                             <SelectItem value="Punjabi">Punjabi</SelectItem>
+                            <SelectItem value="Assamese">Assamese</SelectItem>
+                            <SelectItem value="Maithili">Maithili</SelectItem>
+                            <SelectItem value="Sanskrit">Sanskrit</SelectItem>
                             <SelectItem value="Spanish">Spanish</SelectItem>
                             <SelectItem value="French">French</SelectItem>
                             <SelectItem value="German">German</SelectItem>
