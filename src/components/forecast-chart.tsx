@@ -11,7 +11,7 @@ import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/com
 
 const AQI_LEVELS = [
     { limit: 50, color: '#00e400', label: 'Good' },
-    { limit: 100, color: '#ffff00', label: 'Moderate' },
+    { limit: 100, color: '#ff9900', label: 'Moderate' },
     { limit: 150, color: '#ff7e00', label: 'Unhealthy for Sensitive Groups' },
     { limit: 200, color: '#ff0000', label: 'Unhealthy' },
     { limit: 300, color: '#8f3f97', label: 'Very Unhealthy' },
