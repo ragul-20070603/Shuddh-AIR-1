@@ -1,3 +1,4 @@
+
 'use client';
 
 import { useState } from 'react';
@@ -33,7 +34,7 @@ export default function Home() {
     setAdvisoryResult(null);
 
     let reportDataUri: string | null = null;
-    if (values.medicalReport) {
+    if (values.medicalReport && values.medicalReport.length > 0) {
       try {
         reportDataUri = await fileToDataUri(values.medicalReport[0]);
       } catch (err) {
